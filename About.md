@@ -1,4 +1,3 @@
-# About
 
 This is an overview of __arista.cvp__ ansible collection to help you understand what features are provided by the collection as well as how to use modules in your own playbooks and roles. __ansible.cvp__ collection gives you a set of modules to interact with [CloudVision](https://www.arista.com/en/products/eos/eos-cloudvision) to provision and manage [Arista EOS](https://www.arista.com/en/products/eos) devices configuration. They use REST API provided by CloudVision to add/update/delete content on CV and execute generated tasks.
 
