@@ -1,5 +1,5 @@
 
-[Arista Networks](https://www.arista.com/) supports Ansible for managing devices running the EOS operating system through [CloudVision platform (CVP)](https://www.arista.com/en/products/eos/eos-cloudvision). 
+Welcome to __ansible.cvp__ collection for Ansible.
 
 __Table of content__
 
