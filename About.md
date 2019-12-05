@@ -1,7 +1,7 @@
 
-This is an overview of __arista.cvp__ ansible collection to help you understand what features are provided by the collection as well as how to use modules in your own playbooks and roles. __ansible.cvp__ collection gives you a set of modules to interact with [CloudVision](https://www.arista.com/en/products/eos/eos-cloudvision) to provision and manage [Arista EOS](https://www.arista.com/en/products/eos) devices configuration. They use REST API provided by CloudVision to add/update/delete content on CV and execute generated tasks.
+This is an overview of __arista.cvp__ ansible collection to help you understand what features are provided by the collection as well as how to use modules in your own playbooks and roles. __ansible.cvp__ collection gives you a set of modules to interact with [CloudVision](https://www.arista.com/en/products/eos/eos-cloudvision) to provision and manage [Arista EOS](https://www.arista.com/en/products/eos) devices configuration. They use REST API provided by CloudVision to `add`/`update`/`delete` content on CV and execute generated tasks.
 
-## What is ansible.cvp collection
+# What is ansible.cvp collection
 
 __ansible.cvp__ is an Ansible collection to manage [Arista EOS](https://www.arista.com/en/products/eos) devices via [CloudVision](https://www.arista.com/en/products/eos/eos-cloudvision) (CV) solution. It uses REST API exposed by CV to execute actions configured in your roles and/or playbooks.
 
@@ -15,7 +15,7 @@ This collection focuses only on provisioning section of [CloudVision](https://ww
 
 - _Run pending tasks on CV side_: To apply changes on the network, pending tasks must be executed on CV side to apply new changes to devices. This collection support tasks execution and cancellation.
 
-## What can it do?
+# What can it do?
 
 __Generic Features__
 * [x] Collect Facts from CV server to support intended approach in all modules.
@@ -36,7 +36,7 @@ __Devices management__
 * [x] Support device filtering to target only a subset of devices.
 * [x] Move devices to destination container.
 
-## What modules are included ?
+# What modules are included ?
 
 __arista.cvp__ collection provides a list of modules to support features listed above:
 
