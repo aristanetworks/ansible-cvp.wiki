@@ -40,10 +40,10 @@ __Devices management__
 
 __arista.cvp__ collection provides a list of modules to support features listed above:
 
-- __`cv_facts`__: Collect facts from CV.
-- __`cv_task`__: Manage tasks on CloudVision.
-- __`cv_configlet`__: Manage configlets on CloudVision.
-- __`cv_container`__: Containers topology management.
-- __`cv_device`__: Manage devices on CloudVision.
+- __`arista.cvp.cv_facts`__: Collect facts from CV.
+- __`arista.cvp.cv_task`__: Manage tasks on CloudVision.
+- __`arista.cvp.cv_configlet`__: Manage configlets on CloudVision.
+- __`arista.cvp.cv_container`__: Containers topology management.
+- __`arista.cvp.cv_device`__: Manage devices on CloudVision.
 
 _Note:_ This collection has been tested with ansible `2.9` and above.
