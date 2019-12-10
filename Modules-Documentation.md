@@ -23,7 +23,7 @@
 
 ```ini
 [development]
-cvp_foster  ansible_host= 10.90.224.122 ansible_httpapi_host=10.90.224.122
+cvp_foster  ansible_host= 1.1.1.1 ansible_httpapi_host=1.1.1.1
 
 [development:vars]
 # Username to use for connection
@@ -64,7 +64,7 @@ tasks:
 
 This module supports 2 different options:
 
-- `facts`: to target only a specific set of facts. This option is a list with at least one of these items: `devices`, `configlets`, `containers`, `tasks`. Default is to collect all.
+- __`facts`__: to target only a specific set of facts. This option is a list with at least one of these items: `devices`, `configlets`, `containers`, `tasks`. Default is to collect all.
 
 ```yaml
 tasks:
@@ -100,10 +100,10 @@ tasks:
 
 To manage devices information, a list of options are required:
 
-- `devices`: List of devices to manage.
-- `cvp_facts`: Current facts collecting from CVP by a previous task
-- `devices_filter`: Filter to apply intended mode on a set of configlet. If not used, then module only uses ADD mode. device_filter list devices that can be modified or deleted based on configlets entries.
-- `state`: . Provide an option to delete devices from topology and reset devices to undefined container. Default value is `present` and it is an optional field.
+- __`devices`__: List of devices to manage.
+- __`cvp_facts`__: Current facts collecting from CVP by a previous task
+- __`devices_filter`__: Filter to apply intended mode on a set of configlet. If not used, then module only uses ADD mode. device_filter list devices that can be modified or deleted based on configlets entries.
+- __`state`__: . Provide an option to delete devices from topology and reset devices to undefined container. Default value is `present` and it is an optional field.
     - `absent`: Reset devices no matter what is its configuration. Devices will reboot in Zero Touch Provisioning mode with initial configuration.
     - `present`: Configure devices following your inputs.
 
@@ -143,10 +143,10 @@ Static configlets on CV can be created / updated / deleted with one module named
 
 Options available with this module are:
 
-- `configlets`: List of configlets to manage.
-- `cvp_facts`: Current facts collecting on CVP by a previous task
-- `configlet_filter`: Filter to apply configlet management. If configured, module will add/update/delete configlets matching entries. If not matching, module will ignore configlet configured on CVP. If option is not set, module will only work in `add` mode
-- `state`: Provide an option to delete configlets from CloudVision. Default value is present and it is an optional field.
+- __`configlets`__: List of configlets to manage.
+- __`cvp_facts`__: Current facts collecting on CVP by a previous task
+- __`configlet_filter`__: Filter to apply configlet management. If configured, module will add/update/delete configlets matching entries. If not matching, module will ignore configlet configured on CVP. If option is not set, module will only work in `add` mode
+- __`state`__: Provide an option to delete configlets from CloudVision. Default value is `present` and it is an optional field.
     - `present`: Create / update configlets from CV.
     - `absent`: remove configlets from CV.
 
@@ -160,8 +160,9 @@ tasks:
     arista.cvp.cv_configlet:
       cvp_facts: "{{cvp_facts.ansible_facts}}"
       configlets: "{{configlet_list}}"
-      configlet_filter: ["New", "Test"]
+      configlet_filter: ["AVD"]
 ```
+![Configlets](data/configlet.png)
 
 Strcuture to use for __configlet management__ is a list like below:
 

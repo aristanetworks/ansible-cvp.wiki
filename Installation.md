@@ -2,6 +2,11 @@
 
 You can install repository using different mechanismes.
 
+- [Setup](#setup)
+  - [Setup using Git for local testing.](#setup-using-git-for-local-testing)
+  - [Use docker to test repository.](#use-docker-to-test-repository)
+  - [Install collection from repository.](#install-collection-from-repository)
+
 ## Setup using Git for local testing.
 
 1. Clone repository
@@ -84,9 +89,9 @@ docker exec -it --rm ansible-cvp:latest2.7 sh
 $ vim inventory.ini
 ```
 
-## Install collection.
+## Install collection from repository.
 
-To install collection in your ansible setup, execute followinf commands:
+To install collection in your ansible setup, execute following commands:
 
 ```shell
 # Clone repository
