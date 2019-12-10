@@ -1,13 +1,14 @@
 # Modules documentation
 
 - [Modules documentation](#modules-documentation)
-  - [List of available modules](#list-of-available-modules)
-  - [Connection parameters](#connection-parameters)
-  - [Collect Facts from CloudVision](#collect-facts-from-cloudvision)
+  - [List of available modules.](#list-of-available-modules)
+  - [Connection parameters.](#connection-parameters)
+  - [Collect Facts from CloudVision.](#collect-facts-from-cloudvision)
   - [Manage devices in CloudVision.](#manage-devices-in-cloudvision)
-  - [Manage Configlets on CloudVision](#manage-configlets-on-cloudvision)
+  - [Manage Configlets in CloudVision.](#manage-configlets-in-cloudvision)
+  - [Manage containers for network provisioning.](#manage-containers-for-network-provisioning)
 
-## List of available modules
+## List of available modules.
 
 `ansible.cvp` collection provides a set of modules to manage CloudVision provisioning system:
 
@@ -17,7 +18,7 @@
 - __arista.cvp.cv_device__ - Manage devices configured on CVP
 - __arista.cvp.cv_task__ - Run tasks created on CVP.
 
-## Connection parameters
+## Connection parameters.
 
 `arista.cvp` collection rely on [`HTTPAPI`](https://docs.ansible.com/ansible/latest/plugins/httpapi.html) connection plugin for authentication. These elements shall be declared using this plugin mechanism and are automatically shared with `arista.cvp.cv_*` modules.
 
@@ -41,7 +42,7 @@ ansible_httpapi_validate_certs=False
 
 Authentication principles are similar to user login via CV web interface: Tasks execution require your username has access to switches in write mode to deploy new configuration.
 
-## Collect Facts from CloudVision
+## Collect Facts from CloudVision.
 
 Collecting facts from CloudVision is required for modules to build list of actions to execute on CV side to create what you describe in each modules. Module supports inactive devices and 3rd part devices: When `gather_subset: config` is defined, only devices with flag `"streamingStatus": "active"` have their configuration collected into the facts.
 
@@ -121,6 +122,8 @@ tasks:
       state: present
 ```
 
+![Devices](data/devices.png)
+
 Strcuture to use for __devices inventory__ is a dictionary like below:
 
 ```yaml
@@ -137,7 +140,7 @@ Strcuture to use for __devices inventory__ is a dictionary like below:
         imageBundle: []
 ```
 
-## Manage Configlets on CloudVision
+## Manage Configlets in CloudVision.
 
 Static configlets on CV can be created / updated / deleted with one module named `arista.cvp.cv_configlet`. All its activities are based on result of a CV facts result like any other module related to CloudVision.
 
@@ -175,3 +178,61 @@ vars:
     Test_DYNAMIC_Configlet: "{{ lookup('file', 'templates/configlet_'+inventory_hostname+'.txt') }}"
 ```
 
+This module does not attend to render templates from `JINJA2` and only load content to CloudVision. If workflow needs to make rendering, then additional tasks shall be created before.
+
+
+## Manage containers for network provisioning.
+
+Containers topology in network provisioning are managed by a dedicated module named `arista.cvp.cv_container`. It takes an intended topology, compare against facts from [`arista.cvp.cv_facts`]() and then __create__, __delete__ containers before assigning existing configlets and optionaly moving devices to containers.
+
+Options available with this module are:
+
+- __`topology`__: Topology to build on Cloudvision.
+- __`cvp_facts`__: Current facts collecting on CVP by a previous task
+- __`save_topology`__: Boolean to save and create tasks on CVP.
+- __`mode`__: Define how module should work with container topology. Value can be:
+    - `merge`: Combine the new container topology with the existing topology.
+    - `override`: Discard the entire existing container topology and replace it with the new topology.
+    - `delete`: Discard the entire container topology provided in `topology` and keep other existing containers untouched.
+
+```yaml
+tasks:
+  - name: "Gather CVP facts from {{inventory_hostname}}"
+    arista.cvp.cv_facts:
+    register: cvp_facts
+    tags:
+      - always
+
+  - name: "Build Container topology on {{inventory_hostname}}"
+    arista.cvp.cv_container:
+      topology: '{{containers_provision}}'
+      cvp_facts: '{{cvp_facts.ansible_facts}}'
+      save_topology: true
+      mode: merge
+```
+
+![Containers](data/containers.png)
+
+Strcuture to use for __container management__ is a dictionary like below:
+
+```yaml
+vars:
+  containers_provision:
+    Fabric:
+      parent_container: Tenant
+    Spines:
+      parent_container: Fabric
+    Leaves:
+      parent_container: Fabric
+      configlets:
+        - alias     # Alias must be created first.
+      devices:
+      - veos03      # Devices must be registered in CV first.
+    MLAG01:
+      parent_container: Leaves
+      devices:
+      - veos01
+      - veos02
+```
+
+By design, your root container must use __Tenant__ as `parent_container` as CV does not support containers outside of __Tenant__ topolgy.
