@@ -136,7 +136,7 @@ Strcuture to use for __devices inventory__ is a dictionary like below:
           - SYS_TelemetryBuilderV2_172.23.0.2_1
           - veos01-basic-configuration
           - SYS_TelemetryBuilderV2
-        parent_container: DC1_VEOS
+        parentContainerName: DC1_VEOS
         imageBundle: []
 ```
 
