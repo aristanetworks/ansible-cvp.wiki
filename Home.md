@@ -11,7 +11,7 @@ Welcome to __ansible.cvp__ collection for Ansible.
 </p>
 
 
-__Wiki Table of content__
+## Wiki Table of content
 
 - [About](https://github.com/aristanetworks/ansible-cvp/wiki/About)
 - [Installation](https://github.com/aristanetworks/ansible-cvp/wiki/Installation)
@@ -21,3 +21,9 @@ __Wiki Table of content__
 - [Project structure](https://github.com/aristanetworks/ansible-cvp/wiki/Project-Structure)
 
 
+## External ressources
+
+- Content for [demo using Arista Validated Design and `arista.cvp` collection.](https://github.com/titom73/ansible-avd-cloudvision-demo)
+- Ansible for [Arista Validated Design](https://github.com/aristanetworks/ansible-avd)
+- Ansible [EOS modules](https://docs.ansible.com/ansible/latest/modules/list_of_network_modules.html#eos) on ansible documentation.
+- [CloudVision Platform](https://www.arista.com/en/products/eos/eos-cloudvision) overvierw
