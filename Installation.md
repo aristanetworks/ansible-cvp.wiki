@@ -3,9 +3,39 @@
 You can install repository using different mechanismes.
 
 - [Setup](#setup)
+  - [Install from Ansible Galaxy](#install-from-ansible-galaxy)
   - [Setup using Git for local testing.](#setup-using-git-for-local-testing)
   - [Use docker to test repository.](#use-docker-to-test-repository)
   - [Install collection from repository.](#install-collection-from-repository)
+
+## Install from Ansible Galaxy
+
+__arista.cvp__ collection is available on [Ansible Galaxy](https://galaxy.ansible.com/arista/cvp) server and can be automatically installaded on your system.
+
+__Latest version__
+
+```shell
+$ ansible-galaxy collection install arista.cvp
+```
+
+__Install specific version__
+
+```shell
+$ ansible-galaxy collection install arista.cvp:==1.0.2
+```
+
+__Install in specific directory__
+
+If you want to install collection in a specific directory part of your project, you can call `ansible-galaxy` and update your `ansible.cfg`
+
+```shell
+# Install collection under ${PWD/collections/}
+$ ansible-galaxy collection install arista.cvp -p collections/
+
+# Update ansible.cfg file
+$ vim ansible.cfg
+collections_paths = ${PWD}/collections:~/.ansible/collections:/usr/share/ansible/collections
+```
 
 ## Setup using Git for local testing.
 
