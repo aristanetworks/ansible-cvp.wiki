@@ -2,11 +2,13 @@
 
 - [Modules documentation](#modules-documentation)
   - [List of available modules.](#list-of-available-modules)
+  - [Collection overview](#collection-overview)
   - [Connection parameters.](#connection-parameters)
   - [Collect Facts from CloudVision.](#collect-facts-from-cloudvision)
   - [Manage devices in CloudVision.](#manage-devices-in-cloudvision)
   - [Manage Configlets in CloudVision.](#manage-configlets-in-cloudvision)
   - [Manage containers for network provisioning.](#manage-containers-for-network-provisioning)
+  - [Execute tasks on CloudVision](#execute-tasks-on-cloudvision)
 
 ## List of available modules.
 
@@ -17,6 +19,13 @@
 - __arista.cvp.cv_container__ -  Manage container topology and attach configlet and devices to containers.
 - __arista.cvp.cv_device__ - Manage devices configured on CVP
 - __arista.cvp.cv_task__ - Run tasks created on CVP.
+
+## Collection overview
+
+This collection is built using an idempotency approach meaning that inputs will be a user's description of what it should be on CloudVision and `arista.cvp` modules will compare information from `arista.cvp.cv_facts` with expected topology to execute changes.
+
+This approach requires to refresh facts when you configure Cloudvision with a specific set of elements and then use them to your devices. It is an expected behavior and should be done only during provisioning phase and not during run phases.
+
 
 ## Connection parameters.
 
@@ -236,3 +245,119 @@ vars:
 ```
 
 By design, your root container must use __Tenant__ as `parent_container` as CV does not support containers outside of __Tenant__ topolgy.
+
+## Execute tasks on CloudVision
+
+Some of previous modules can generate some tasks on CloudVision platform to apply changes to devices. That is the reason why collection has a module named `cv_tasks` that allows you to execute or cancel pending tasks on CV side.
+
+This module can be use either from `cv_facts` or from any other modules by saving outputs and using it as input for `cv_tasks`
+
+In every module, a structure is available to collect __tasks__ information that can be consumed by the module to run pending tasks. 
+
+This module takes only 3 paramters as input:
+
+- __tasks__: A list of tasks from CloudVision.
+- __wait__: (Optional) - Timer to wait CV to inform task execution result.
+- __state__: (Optional) - Used to define how to work with pending tasks: `executed` or `canceled`
+
+Below is a short example about how to use it:
+
+```yaml
+tasks:
+  - name: "Gather CVP facts from {{inventory_hostname}}"
+    arista.cvp.cv_facts:
+    register: cvp_facts
+
+  - name: "Build Container topology on {{inventory_hostname}}"
+    arista.cvp.cv_container:
+      topology: '{{containers_provision}}'
+      cvp_facts: '{{cvp_facts.ansible_facts}}'
+      save_topology: true
+    register: CVP_CONTAINERS_RESULT
+
+  - name: Display tasks from cv_container
+    debug:
+      msg: "{{CVP_CONTAINERS_RESULT.data.tasks}}" 
+
+  - name: 'Execute all pending tasks and wait for completion for 60 seconds'
+    arista.cvp.cv_task:
+      tasks: "{{ CVP_CONTAINERS_RESULT.data.tasks }}"
+      wait: 60
+```
+
+In this example, `CVP_CONTAINERS_RESULT` migh have some tasks as displayed by task `msg: "{{CVP_CONTAINERS_RESULT.data.tasks}}" `:
+
+```json
+msg:
+  - ccId: ''
+    completedOnInLongFormat: 1577482714695
+    createdBy: cvpadmin
+    createdOnInLongFormat: 1577482709664
+    currentTaskName: Submit
+    currentTaskType: User Task
+    data:
+      APP_SESSION_ID: ''
+      ERROR_IN_CAPTURING_DESIGN_CONFIG: ''
+      ERROR_IN_CAPTURING_RUNNING_CONFIG: ''
+      INCORRECT_CONFIG_IN_CAPTURING_DESIGN_CONFIG: ''
+      INCORRECT_CONFIG_IN_CAPTURING_DESIGN_CONFIG_OUTPUT_INDEX: ''
+      IS_ADD_OR_MOVE_FLOW: true
+      IS_AUTO_GENERATED_IN_CVP: false
+      IS_CONFIG_PUSH_NEEDED: 'yes'
+      NETELEMENT_ID: 0c:0f:2e:85:a5:b9
+      VIEW: CONFIG
+      WORKFLOW_ACTION: Configlet Push
+      ZERO_TOUCH_REPLACEMENT: ''
+      ccExecutingNode: ''
+      ccId: ''
+      commandUsedInMgmtIpVal: ''
+      config: []
+      configExistInCVP: false
+      configSnapshots: []
+      configletList: []
+      currentparentContainerId: container_22_1226280678034
+      designedConfig: ''
+      designedConfigOutputIndex: ''
+      extensionsRequireReboot: []
+      ignoreConfigletList: []
+      image: ''
+      imageBundleId: ''
+      imageId: []
+      imageIdList: []
+      imageToBePushedToDevice: ''
+      isDCAEnabled: false
+      isRollbackFromSnapshotFlow: false
+      isRollbackTask: false
+      newparentContainerId: container_74_2849237290251
+      noOfRe-Tries: 0
+      preRollbackImage: ''
+      presentImageInDevice: ''
+      runningConfig: ''
+      sessionUsedInMgmtIpVal: ''
+      targetIpAddress: ''
+      user: ''
+    description: 'Configlet Assign from Container Move: veos-1'
+    dualSupervisor: false
+    executedBy: ''
+    executedOnInLongFormat: 0
+    name: ''
+    netElementId: 0c:0f:2e:85:a5:b9
+    newParentContainerId: container_74_2849237290251
+    newParentContainerName: IPFabric
+    note: ''
+    taskStatus: ACTIVE
+    taskStatusBeforeCancel: ''
+    templateId: ztp
+    workFlowDetailsId: ''
+    workOrderDetails:
+      ipAddress: 10.255.0.31
+      netElementHostName: veos-1
+      netElementId: 0c:0f:2e:85:a5:b9
+      serialNumber: F1228A4F3E29A8F41D01143D3C2A7320
+      workOrderDetailsId: ''
+      workOrderId: ''
+    workOrderId: '15'
+    workOrderState: ACTIVE
+    workOrderUserDefinedStatus: Pending
+[...]
+```
