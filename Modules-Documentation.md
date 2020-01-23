@@ -116,6 +116,11 @@ To manage devices information, a list of options are required:
 - __`state`__: . Provide an option to delete devices from topology and reset devices to undefined container. Default value is `present` and it is an optional field.
     - `absent`: Reset devices no matter what is its configuration. Devices will reboot in Zero Touch Provisioning mode with initial configuration.
     - `present`: Configure devices following your inputs.
+- __`configlet_fitler`__: Allow user to select behaviour to apply on configlets attached to a device:
+    - `override`: (default) Configure list provided by user and remove any other configlets attached to device.
+    - `merge`: add configlets listed by user to the device and do not touch existing configlets.
+    - `delete`: Remove list of configlets from device and let other unchanged.
+
 
 ```yaml
 tasks:
@@ -136,18 +141,71 @@ tasks:
 Strcuture to use for __devices inventory__ is a dictionary like below:
 
 ```yaml
-  vars:
-    devices_inventory:
-      veos01:
-        name: veos01
-        configlets:
-          - cv_device_test01
-          - SYS_TelemetryBuilderV2_172.23.0.2_1
-          - veos01-basic-configuration
-          - SYS_TelemetryBuilderV2
-        parentContainerName: DC1_VEOS
-        imageBundle: []
+vars:
+  devices_inventory:
+    veos01:
+      name: veos01
+      configlets:
+        - cv_device_test01
+        - SYS_TelemetryBuilderV2_172.23.0.2_1
+        - veos01-basic-configuration
+        - SYS_TelemetryBuilderV2
+      parentContainerName: DC1_VEOS
+      imageBundle: []
 ```
+
+If you want to add a configlet to a given device:
+
+```yaml
+vars:
+  devices_inventory:
+    veos01:
+      name: veos01
+      configlets:
+        - my_new_service
+      parentContainerName: DC1_VEOS
+      imageBundle: []
+
+tasks:
+  - name: 'Collecting facts from CVP {{inventory_hostname}}.'
+    arista.cvp.cv_facts:
+    register: cvp_facts
+
+  - name: "Configure devices on {{inventory_hostname}}"
+    arista.cvp.cv_device:
+      devices: "{{devices_inventory}}"
+      cvp_facts: '{{cvp_facts.ansible_facts}}'
+      device_filter: ['veos']
+      configlet_filter: merge
+      state: present
+```
+
+And if you want to remove a configlet from a given device:
+
+```yaml
+vars:
+  devices_inventory:
+    veos01:
+      name: veos01
+      configlets:
+        - my_old_service
+      parentContainerName: DC1_VEOS
+      imageBundle: []
+
+tasks:
+  - name: 'Collecting facts from CVP {{inventory_hostname}}.'
+    arista.cvp.cv_facts:
+    register: cvp_facts
+
+  - name: "Configure devices on {{inventory_hostname}}"
+    arista.cvp.cv_device:
+      devices: "{{devices_inventory}}"
+      cvp_facts: '{{cvp_facts.ansible_facts}}'
+      device_filter: ['veos']
+      configlet_filter: delete
+      state: present
+```
+
 
 ## Manage Configlets in CloudVision.
 
