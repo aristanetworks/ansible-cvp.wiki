@@ -247,6 +247,41 @@ vars:
 
 This module does not attend to render templates from `JINJA2` and only load content to CloudVision. If workflow needs to make rendering, then additional tasks shall be created before.
 
+Module output provides diff when configlets are updated. Example below is an output example:
+
+```json
+{
+    "msg": {
+        "changed": true,
+        "data": {
+            "deleted": [],
+            "new": [],
+            "tasks": [],
+            "updated": [
+                {
+                    "another_configlet": "success"
+                },
+                {
+                    "common_configlet": "success"
+                }
+            ]
+        },
+        "diff": {
+            "prepared": "another_configlet:\n
+            --- CVP\n
+            +++ Ansible\n
+            @@ -1 +1 @@\n
+            -alias a971 show version+alias b61 show version\n\n
+            common_configlet:\n
+            --- CVP\n
+            +++ Ansible\n
+            @@ -1 +1 @@\n-
+            alias a971 show version+alias b61 show version"
+        },
+        "failed": false
+    }
+}
+```
 
 ## Manage containers for network provisioning.
 
